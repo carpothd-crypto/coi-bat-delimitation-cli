@@ -1,0 +1,16 @@
+lote	genero	familia_subfamilia	n_propias	muestras_propias	outgroup_aprobado	outgroup_accession	outgroup_respaldo	sinonimias_excluidas	notas
+Piloto	Saccopteryx	Emballonuridae	1	50RM	Cormura brevirostris	JF454611	Peropteryx macrotis		Piloto validado (acuerdo 7=7 GMYC corr y mPTP)
+Lote1	Glyphonycteris	Phyllostomidae (Glyphonycterinae)	1	58co	Trinycteris nicefori	EU097060	Micronycteris megalotis		Complementado con BOLD v5 (ABGYH020-12)
+Lote1	Peropteryx	Emballonuridae	2	38RM,41RM	Cormura brevirostris	JF454611	Saccopteryx leptura		
+Lote1	Vampyressa	Phyllostomidae (Stenodermatinae)	1	04co	Vampyriscus bidens	JF456128	Chiroderma villosum	Vampyressa bidens,Vampyressa brocki,Vampyressa nymphaea	Genero nuevo (11 registros Vampyriscus excluidos)
+Lote1	Micronycteris	Phyllostomidae (Micronycterinae)	1	70co	Lampronycteris brachyotis	JF447259	Glyphonycteris sylvestris	Micronycteris brachyotis,Micronycteris nicefori,Micronycteris sylvestris,Micronycteris daviesi,Micronycteris behnii,Micronycteris pusilla	Excluye generos segregados de Micronycteris s.l.
+Lote1	Desmodus	Phyllostomidae (Desmodontinae)	2	35co,36co	Diaemus youngi	JF447635	Diphylla ecaudata		Monoespecifico confirmado por mPTP (1 entidad)
+Lote2	Noctilio	Noctilionidae (Noctilionoidea)	3	6TI,12TI,14pa	Pteronotus parnellii	HQ932703	Mormoops megalophylla		Incluye rescate de 14pa (624 pb)
+Lote2	Lophostoma	Phyllostomidae (Phyllostominae)	1	21co	Tonatia saurophila	JF455989	Phyllostomus discolor	Tonatia saurophila,Tonatia bidens,Tonatia bakeri,Tonatia maresi	Outgroup Tonatia verificado (14.6-17.8% de Lophostoma)
+Lote2	Phyllostomus	Phyllostomidae (Phyllostominae)	2	26RM,56co	Lophostoma silvicolum	PV403490	Tonatia saurophila		Incluye rescate 26RM solo F (423 pb); -2 outliers >15%
+Lote2	Glossophaga	Phyllostomidae (Glossophaginae)	2	42co,61co	Anoura geoffroyi	OR530957	Leptonycteris yerbabuenae		-1 outlier JF459166 (17.28%); triple consenso 10=10=10
+Lote3	Molossus	Molossidae (Molossinae)	1	16pa	Promops centralis	MH185191	Eumops auripendulus		Acuerdo 6=6 entre GMYC corr y mPTP multi
+Lote3	Sturnira	Phyllostomidae (Stenodermatinae)	1	65co	Uroderma bilobatum	OR530876	Platyrrhinus helleri		mPTP multi = 15 (0 singletons)
+Lote3	Pteronotus	Mormoopidae	1	13co	Mormoops megalophylla	JF446806	Noctilio leporinus		Genero nuevo (acuerdo 11=11 en clado 13co)
+Lote3	Carollia	Phyllostomidae (Carolliinae)	5	01co,02co,16TI,60co,62co	Rhinophylla pumilio	PV403024	Glyphonycteris sylvestris		Incluye rescate 01co (252 pb); -1 outlier JF445335 (18.03%)
+Lote3	Artibeus	Phyllostomidae (Stenodermatinae)	5	03co,07co,51RM,54co,55co	Uroderma bilobatum	OR530876	Platyrrhinus helleri	Dermanura,Enchisthenes,Koopmania,anderseni,aztecus,bogotensis,cinereus,glaucus,gnomus,incomitatus,phaeotis,phaiotis,rava,rosenbergi,toltecus,watsoni,hartii,concolor	Artibeus sensu stricto (-385 sin., -9 Artibeus sp. Dermanura, -2 outliers)

@@ -1,0 +1,19 @@
+accession,etiqueta,especie,pais_localidad,voucher,longitud_pb,anio,n_amb,marco,tipo
+PROPIA_58co,58co_Glyphonycteris,Glyphonycteris sp. (58co),Muestra propia,58co,638,2015,0,+3,muestra_propia
+KX910802,Glyphonycteris_sylvestris_KX910802,Glyphonycteris sylvestris,Ecuador: Morona Santiago,QCAZ:15197,657,2016,0,+1,ref_ingroup
+JF448851,Glyphonycteris_daviesi_JF448851,Glyphonycteris daviesi,"Ecuador: Napo, Parque Nacional Yasuni, Onkone Gare, 38 Km S Of Pompeya Sur",ROM 105495,657,2011,0,+1,ref_ingroup
+JF448850,Glyphonycteris_daviesi_JF448850,Glyphonycteris daviesi,"Ecuador: Napo, Parque Nacional Yasuni, 42 Km S, 1 Km E Of Pompeya Sur",ROM 104042,657,2011,0,+1,ref_ingroup
+JF448849,Glyphonycteris_daviesi_JF448849,Glyphonycteris daviesi,"Ecuador: Napo, Parque Nacional Yasuni, 66 Km S Of Pompeya Sur",ROM 105275,657,2011,0,+1,ref_ingroup
+JF448848,Glyphonycteris_daviesi_JF448848,Glyphonycteris daviesi,"Ecuador: Napo, Parque Nacional Yasuni, 1 Km S Of Estacion Cientifica Yasuni",ROM 105711,657,2011,0,+1,ref_ingroup
+JF447638,Glyphonycteris_daviesi_JF447638,Glyphonycteris daviesi,"Suriname: Brokopondo, Brownsberg Nature Park, Jeep Trail",ROM 114114,654,2011,0,+1,ref_ingroup
+JF447637,Glyphonycteris_daviesi_JF447637,Glyphonycteris daviesi,"Suriname: Brokopondo, Brownsberg Nature Park, Headquarters",ROM 114050,631,2011,0,+1,ref_ingroup
+JF448046,Glyphonycteris_daviesi_JF448046,Glyphonycteris daviesi,"Guyana: Potaro-Siparuni, Kaieteur National Park, Kaieteur Falls",ROM 116730,657,2011,0,+1,ref_ingroup
+HQ919711,Glyphonycteris_daviesi_HQ919711,Glyphonycteris daviesi,"Suriname: Sipaliwini, Iconja Landing, Sipaliwini River, terra firme primary lowland forest",ROM MAM 120355,657,2011,0,+1,ref_ingroup
+EF080369,Glyphonycteris_sylvestris_EF080369,Glyphonycteris sylvestris,Guyana: Potaro-Siparuni,ROM 109156,657,2007,0,+1,ref_ingroup
+EF080368,Glyphonycteris_sylvestris_EF080368,Glyphonycteris sylvestris,Guyana: Potaro-Siparuni,ROM 111823,657,2007,0,+1,ref_ingroup
+EF080367,Glyphonycteris_sylvestris_EF080367,Glyphonycteris sylvestris,Guyana: Potaro-Siparuni,ROM 107445,657,2007,0,+1,ref_ingroup
+EF080366,Glyphonycteris_sylvestris_EF080366,Glyphonycteris sylvestris,Guyana: Upper Takutu-Upper Essequibo,ROM 106626,657,2007,0,+1,ref_ingroup
+EF080365,Glyphonycteris_daviesi_EF080365,Glyphonycteris daviesi,Guyana: Demerara-Mahaica,ROM 112678,657,2007,0,+1,ref_ingroup
+EF080364,Glyphonycteris_daviesi_EF080364,Glyphonycteris daviesi,Guyana: Potaro-Siparuni,ROM 115669,654,2007,0,+1,ref_ingroup
+BOLD_ABGYH020-12_BOLD:AAE7158,Glyphonycteris_sylvestris_ABGYH020-12,Glyphonycteris sylvestris,Guyana: Upper Takutu-Upper Essequibo,ROM 119168,658,BOLD,0,+2,ref_ingroup_BOLD
+EU097060,OUTGROUP_Trinycteris_nicefori_EU097060,Trinycteris nicefori,Suriname: Sipaliwini,ROM 117641,657,2008,0,+1,outgroup

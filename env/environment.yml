@@ -1,0 +1,33 @@
+name: coi-bat-delimitation-cli
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  # Exact CLI & runtime versions validated on Ubuntu WSL (2026-12)
+  - python=3.14
+  - numpy>=2.0
+  - mafft=7.525
+  - iqtree=2.0.7
+  - mptp=0.2.5
+  - r-base=4.5.2
+  # Core R phylogenetics & publication graphics (CRAN)
+  - r-ape=5.8_1
+  - r-phangorn=2.12.1
+  - r-ggplot2=4.0.2
+  - r-svglite=2.2.2
+  - r-patchwork=1.3.2
+  - r-ggrepel=0.9.7
+  - r-scales=1.4.0
+  - r-cowplot=1.2.0
+  - r-ragg=1.5.2
+  - r-cairo=1.7_0
+  - r-remotes
+  - r-biocmanager
+  # Optional for multilocus extension (see docs/multilocus_extension.md)
+  # - amas
+  # - astral-tree
+  # - bpp
+# Note: After activating this environment, run `Rscript env/install_r_deps.R`
+# to install Bioconductor (sangeranalyseR 1.20.0, Biostrings 2.78.0) and
+# legacy/GitHub delimitation packages (splits 1.0.20, treescape 1.10.19).

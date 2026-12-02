@@ -1,0 +1,33 @@
+# IQ-TREE2 intermediate and checkpoint artifacts
+*.bionj
+*.ckp.gz
+*.mldist
+*.model.gz
+*.splits.nex
+*.uniqueseq.phy
+*.iqtree.tmp
+iqtree2.stdout.log
+
+# MAFFT and pipeline runtime logs
+mafft.log
+*.log
+*_minbr.txt
+
+# Local demo / user run outputs (keep demo_data/ inputs tracked)
+demo_output/
+work/
+tmp/
+*.tmp
+
+# R, Python, and OS artifacts
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.swp
+*~
