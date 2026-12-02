@@ -1,34 +1,12 @@
 cff-version: 1.2.0
-title: "coi-bat-delimitation-cli: Reproducible CLI pipeline for Sanger COI curation, ML phylogenetics, and dual species delimitation (GMYC + mPTP) in Neotropical bats"
-message: "If you use this pipeline, curated reference filters, or figure scripts in your research, please cite it using the metadata below."
+message: "If you use this software, please cite it as below."
 type: software
-authors:
-  - family-names: "Autor"
-    given-names: "Principal"
-    affiliation: "Neotropical Bat Systematics and Molecular Ecology Project"
-    orcid: "https://orcid.org/0000-0002-7129-243X"
-version: "1.0.0"
-date-released: "2026-12-01"
-license:
-  - MIT
-  - CC-BY-4.0
+title: "coi-bat-delimitation-cli: Reproducible command-line pipeline for Neotropical bat COI barcode curation and species delimitation"
+version: "1.0.2"
+date-released: 2026-12-02
+license: MIT
 repository-code: "https://github.com/carpothd-crypto/coi-bat-delimitation-cli"
-keywords:
-  - DNA barcoding
-  - COI
-  - Chiroptera
-  - Neotropical bats
-  - species delimitation
-  - GMYC
-  - mPTP
-  - IQ-TREE2
-  - Kendall-Colijn metric
-  - reproducible workflow
-abstract: >
-  A modular, portable command-line pipeline (Bash, Python 3, R) for end-to-end
-  mitochondrial COI curation (Sanger .ab1 assembly with vertebrate mitochondrial
-  translation check, GenBank/BOLD v5 reference harvesting, taxonomic synonym
-  filtering, automatic >15% nearest-neighbor contaminant removal), haplotype-based
-  Maximum Likelihood phylogenetics (IQ-TREE2), normalized Kendall-Colijn branch
-  diagnostics, and dual species delimitation (chronos + GMYC vs. clock-free
-  mPTP --ml --multi) validated across 15 Neotropical bat genera (9,011 sequences).
+authors:
+  - family-names: "Molano Paternina"
+    given-names: "Carlos Emilio"
+    orcid: "https://orcid.org/0000-0002-7129-243X"
