@@ -6,14 +6,13 @@ authors:
   - family-names: "Autor"
     given-names: "Principal"
     affiliation: "Neotropical Bat Systematics and Molecular Ecology Project"
-    orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0000-0002-7129-243X"
 version: "1.0.0"
 date-released: "2026-12-01"
 license:
   - MIT
   - CC-BY-4.0
 repository-code: "https://github.com/carpothd-crypto/coi-bat-delimitation-cli"
-url: "https://doi.org/10.5281/zenodo.XXXXXXX"
 keywords:
   - DNA barcoding
   - COI
