@@ -53,30 +53,72 @@ build_genus_figure <- function(g, fig_idx) {
 
   own_aln <- intersect(own_meta, rownames(dm))
   ref_aln <- setdiff(rownames(dm), own_aln)
+  own_codes <- paste(sub("_.*$", "", own_aln), collapse = ", ")
+
+  # Identificar el vecino más cercano en GenBank/BOLD para cada muestra propia
+  ing_ref <- ref_aln[!grepl("^OUTGROUP_", ref_aln)]
+  nearest_refs <- unique(unlist(lapply(own_aln, function(v) {
+    d_vec <- dm[v, ing_ref]
+    if (all(is.na(d_vec))) return(NULL)
+    ing_ref[which.min(d_vec)]
+  })))
+
   min_d <- if (length(own_aln) == 1) dm[own_aln, ref_aln] else apply(dm[own_aln, ref_aln, drop = FALSE], 2, function(col) if (all(is.na(col))) NA_real_ else min(col, na.rm = TRUE))
 
-  df_dist <- subset(data.frame(etiqueta = ref_aln, pdist = as.numeric(min_d), stringsAsFactors = FALSE), !is.na(pdist))
-  df_dist <- merge(df_dist, meta[, c("etiqueta", "especie", "pais_localidad", "tipo")], by = "etiqueta", all.x = TRUE)
+  df_ref <- subset(data.frame(etiqueta = ref_aln, pdist = as.numeric(min_d), stringsAsFactors = FALSE), !is.na(pdist))
+  df_ref <- merge(df_ref, meta[, c("etiqueta", "especie", "pais_localidad", "tipo")], by = "etiqueta", all.x = TRUE)
 
-  df_dist$sp_clean <- ifelse(
-    grepl("^OUTGROUP_", df_dist$etiqueta),
-    paste0("Outgroup:\n", gsub("_", " ", sub("^OUTGROUP_([^_]+_[^_]+)_.*$", "\\1", df_dist$etiqueta))),
-    gsub("_", " ", df_dist$especie)
+  df_ref$sp_clean <- ifelse(
+    grepl("^OUTGROUP_", df_ref$etiqueta),
+    paste0("Outgroup:\n", gsub("_", " ", sub("^OUTGROUP_([^_]+_[^_]+)_.*$", "\\1", df_ref$etiqueta))),
+    gsub("_", " ", df_ref$especie)
   )
 
-  sp_counts <- table(df_dist$sp_clean)
-  if (length(sp_counts) > 13) {
+  sp_counts <- table(df_ref$sp_clean)
+  if (length(sp_counts) > 12) {
     rare_sp <- names(sp_counts)[sp_counts < 2 & !grepl("^Outgroup:", names(sp_counts))]
-    df_dist$sp_clean[is.element(df_dist$sp_clean, rare_sp)] <- paste0("Other ", g_cap, " spp.")
+    df_ref$sp_clean[is.element(df_ref$sp_clean, rare_sp)] <- paste0("Other ", g_cap, " spp.")
   }
 
-  med_by_sp <- tapply(df_dist$pdist, df_dist$sp_clean, median, na.rm = TRUE)
+  df_ref$fuente <- ifelse(grepl("^OUTGROUP_", df_ref$etiqueta), "Outgroup",
+                   ifelse(is.element(df_ref$etiqueta, nearest_refs), "Closest GenBank/BOLD match",
+                   ifelse(!is.na(df_ref$tipo) & df_ref$tipo == "ref_ingroup_BOLD", "BOLD v5", "GenBank")))
+
+  # Construir puntos de las muestras propias del trabajo para mostrarlas en Panel B
+  own_row_lbl <- paste0("Curated vouchers (Sucre)\n[", own_codes, "]")
+  if (length(own_aln) == 1) {
+    own_pvals <- 0
+    own_lbl_txt <- sprintf("%s (0.00%%)", own_codes)
+  } else {
+    sub_dm <- dm[own_aln, own_aln, drop = FALSE]
+    own_pvals <- as.numeric(sub_dm[upper.tri(sub_dm)])
+    own_pvals <- own_pvals[!is.na(own_pvals)]
+    if (length(own_pvals) == 0) own_pvals <- 0
+    if (min(own_pvals) == max(own_pvals)) {
+      own_lbl_txt <- sprintf("%.2f%% (within-voucher)", min(own_pvals))
+    } else {
+      own_lbl_txt <- sprintf("%.2f%%–%.2f%% (within-voucher)", min(own_pvals), max(own_pvals))
+    }
+  }
+
+  df_own_pts <- data.frame(
+    etiqueta       = paste0("OWN_", seq_along(own_pvals)),
+    pdist          = own_pvals,
+    especie        = own_row_lbl,
+    pais_localidad = "Colombia: Sucre",
+    tipo           = "muestra_propia",
+    sp_clean       = own_row_lbl,
+    fuente         = "Curated voucher (Sucre)",
+    stringsAsFactors = FALSE
+  )
+
+  df_dist <- rbind(df_own_pts, df_ref[, names(df_own_pts)])
+
+  med_by_sp <- tapply(df_ref$pdist, df_ref$sp_clean, median, na.rm = TRUE)
   og_names  <- grep("^Outgroup:", names(med_by_sp), value = TRUE)
   ing_names <- setdiff(names(med_by_sp), og_names)
-  sp_levels <- c(og_names, ing_names[order(med_by_sp[ing_names], decreasing = TRUE)])
-  df_dist$grupo  <- factor(df_dist$sp_clean, levels = sp_levels)
-  df_dist$fuente <- ifelse(grepl("^OUTGROUP_", df_dist$etiqueta), "Outgroup",
-                    ifelse(!is.na(df_dist$tipo) & df_dist$tipo == "ref_ingroup_BOLD", "BOLD v5", "GenBank"))
+  sp_levels <- c(og_names, ing_names[order(med_by_sp[ing_names], decreasing = TRUE)], own_row_lbl)
+  df_dist$grupo <- factor(df_dist$sp_clean, levels = sp_levels)
   ntip  <- Ntip(tr)
   nnode <- tr$Nnode
   x_coords <- node.depth.edgelength(tr)
@@ -104,20 +146,18 @@ build_genus_figure <- function(g, fig_idx) {
                    ifelse(!is.na(tips_df$tipo) & tips_df$tipo == "ref_ingroup_BOLD", "BOLD v5",
                    ifelse(grepl("^OUTGROUP_", tips_df$etiqueta), "Outgroup", "GenBank")))
 
-  # Asignar grupo de especie para sombreado de clados en todos los árboles
   raw_sp <- gsub("_", " ", ifelse(is.na(tips_df$especie) | tips_df$especie == "", paste0(g_cap, " sp."), tips_df$especie))
   raw_sp <- sub("\\s*\\([^)]+\\)$", "", raw_sp)
   tips_df$band_sp <- ifelse(tips_df$clase == "Curated voucher", "Curated voucher (Sucre)",
                      ifelse(tips_df$clase == "Outgroup", "Outgroup", raw_sp))
 
   ing_tab <- sort(table(tips_df$band_sp[!is.element(tips_df$band_sp, c("Curated voucher (Sucre)", "Outgroup"))]), decreasing = TRUE)
-  if (length(ing_tab) > 8) {
-    keep_sp <- names(ing_tab)[1:8]
+  if (length(ing_tab) > 6) {
+    keep_sp <- names(ing_tab)[1:6]
     is_other <- !is.element(tips_df$band_sp, c("Curated voucher (Sucre)", "Outgroup", keep_sp))
     tips_df$band_sp[is_other] <- paste0("Other ", g_cap, " spp.")
   }
 
-  # Construir rectángulos continuos por especie a lo largo del eje Y (rle)
   runs <- rle(tips_df$band_sp)
   r_ends <- cumsum(runs$lengths)
   r_starts <- r_ends - runs$lengths + 1
@@ -125,27 +165,20 @@ build_genus_figure <- function(g, fig_idx) {
   band_xmax <- ifelse(ntip <= 55, xmax_tree * 1.98, xmax_tree * 1.04)
 
   bands_df <- data.frame(
-    xmin = -xmax_tree * 0.02,
-    xmax = band_xmax,
-    ymin = r_starts - 0.48,
-    ymax = r_ends + 0.48,
-    band_sp = runs$values,
-    stringsAsFactors = FALSE
+    xmin = -xmax_tree * 0.02, xmax = band_xmax,
+    ymin = r_starts - 0.48, ymax = r_ends + 0.48,
+    band_sp = runs$values, stringsAsFactors = FALSE
   )
 
-  # Orden y paleta pastel diferenciada por especie
   ing_ordered <- names(sort(table(tips_df$band_sp[!is.element(tips_df$band_sp, c("Curated voucher (Sucre)", "Outgroup", paste0("Other ", g_cap, " spp.")))]), decreasing = TRUE))
   other_lbl   <- intersect(paste0("Other ", g_cap, " spp."), unique(tips_df$band_sp))
-  band_levels <- c("Curated voucher (Sucre)", ing_ordered, other_lbl, "Outgroup")
-  band_levels <- intersect(band_levels, unique(tips_df$band_sp))
+  band_levels <- intersect(c("Curated voucher (Sucre)", ing_ordered, other_lbl, "Outgroup"), unique(tips_df$band_sp))
   bands_df$band_sp <- factor(bands_df$band_sp, levels = band_levels)
 
-  pastel_pool <- c("#AED6F1", "#A3E4D7", "#D7BDE2", "#F9E79F", "#F5CBA7", "#A9DFBF", "#F5B7B1", "#D2B4DE", "#BFC9CA")
+  pastel_pool <- c("#AED6F1", "#A3E4D7", "#D7BDE2", "#F9E79F", "#F5CBA7", "#A9DFBF", "#BFC9CA")
   band_cols <- c("Curated voucher (Sucre)" = "#F1948A", "Outgroup" = "#D5DBDB")
   if (length(ing_ordered) > 0) {
-    for (k in seq_along(ing_ordered)) {
-      band_cols[ing_ordered[k]] <- pastel_pool[((k - 1) %% length(pastel_pool)) + 1]
-    }
+    for (k in seq_along(ing_ordered)) band_cols[ing_ordered[k]] <- pastel_pool[((k - 1) %% length(pastel_pool)) + 1]
   }
   if (length(other_lbl) > 0) band_cols[other_lbl] <- "#E5E8E8"
 
@@ -228,35 +261,52 @@ build_genus_figure <- function(g, fig_idx) {
           legend.margin = margin(t = 6),
           plot.margin = margin(4, 10, 4, 4))
 
-  max_x <- max(c(df_dist$pdist, 6), na.rm = TRUE) * 1.12
+  max_x <- max(c(df_dist$pdist, 6), na.rm = TRUE) * 1.15
   y_txt_sz <- ifelse(length(sp_levels) > 10, 7.6, 8.6)
-  own_codes <- paste(sub("_.*$", "", own_aln), collapse = ", ")
+  top_y_idx <- length(sp_levels)
+
+  src_cols <- c("Curated voucher (Sucre)" = "#C0392B", "Closest GenBank/BOLD match" = "#D35400", "GenBank" = "#1F618D", "BOLD v5" = "#117864", "Outgroup" = "#566573")
+  src_shps <- c("Curated voucher (Sucre)" = 18, "Closest GenBank/BOLD match" = 18, "GenBank" = 16, "BOLD v5" = 17, "Outgroup" = 15)
+  present_src <- intersect(names(src_cols), unique(df_dist$fuente))
+  df_dist$fuente <- factor(df_dist$fuente, levels = present_src)
+
+  best_pts <- subset(df_dist, fuente == "Closest GenBank/BOLD match")
+  best_pts$hit_lbl <- sprintf("min: %.2f%%", best_pts$pdist)
 
   set.seed(42)
   pB <- ggplot(df_dist, aes(x = pdist, y = grupo)) +
-    annotate("rect", xmin = 0, xmax = 2, ymin = -Inf, ymax = Inf, fill = "#EAFAF1", alpha = 0.7) +
+    annotate("rect", xmin = -max_x * 0.02, xmax = max_x, ymin = top_y_idx - 0.45, ymax = top_y_idx + 0.45, fill = "#FADBD8", alpha = 0.55) +
+    annotate("rect", xmin = 0, xmax = 2, ymin = -Inf, ymax = Inf, fill = "#EAFAF1", alpha = 0.65) +
     geom_vline(xintercept = 2, linetype = "dashed", colour = "#1E8449", linewidth = 0.65) +
     geom_vline(xintercept = 5, linetype = "dotted", colour = "#B9770E", linewidth = 0.65) +
     annotate("text", x = 1.0, y = Inf, vjust = 1.3, label = "<2%\nintra", size = 2.5, colour = "#1E8449", fontface = "bold", lineheight = 0.95) +
     annotate("text", x = 5 + max_x * 0.015, y = Inf, vjust = 1.3, hjust = 0, label = "5% barcoding\ngap", size = 2.5, colour = "#B9770E", fontface = "bold", lineheight = 0.95) +
     stat_summary(fun.min = min, fun.max = max, geom = "linerange", linewidth = 2.2, colour = "#D5DBDB") +
-    geom_jitter(aes(colour = fuente, shape = fuente), height = 0.14, width = 0, size = 2.9, alpha = 0.88) +
-    scale_colour_manual(values = c("GenBank" = "#1F618D", "BOLD v5" = "#117864", "Outgroup" = "#566573")) +
-    scale_shape_manual(values = c("GenBank" = 16, "BOLD v5" = 17, "Outgroup" = 15)) +
-    scale_x_continuous(limits = c(0, max_x), labels = function(x) paste0(round(x, 1), "%")) +
+    geom_jitter(data = subset(df_dist, !is.element(fuente, c("Curated voucher (Sucre)", "Closest GenBank/BOLD match"))),
+                aes(colour = fuente, shape = fuente), height = 0.14, width = 0, size = 2.8, alpha = 0.85) +
+    geom_point(data = best_pts, aes(colour = fuente, shape = fuente), size = 4.2) +
+    geom_text(data = best_pts, aes(label = hit_lbl), vjust = -0.95, size = 2.55, fontface = "bold", colour = "#D35400") +
+    geom_jitter(data = subset(df_dist, fuente == "Curated voucher (Sucre)"),
+                aes(colour = fuente, shape = fuente), height = 0.10, width = 0, size = 4.3) +
+    annotate("text", x = max(own_pvals) + max_x * 0.03, y = top_y_idx, label = own_lbl_txt,
+             hjust = 0, vjust = 0.5, size = 2.65, fontface = "bold", colour = "#C0392B") +
+    scale_colour_manual(values = src_cols[present_src]) +
+    scale_shape_manual(values = src_shps[present_src]) +
+    scale_x_continuous(limits = c(-max_x * 0.03, max_x), labels = function(x) paste0(round(x, 1), "%")) +
     labs(title = sprintf("B. Pairwise p-distances from %s", own_codes),
-         subtitle = sprintf("Minimum uncorrected p-distance across %d aligned sequences (%d bp)", nrow(df_dist), bp_len),
+         subtitle = sprintf("Curated Colombian vouchers vs. %d reference sequences (%d bp)", nrow(df_ref), bp_len),
          x = "Uncorrected p-distance to closest Colombian voucher (%)", y = NULL) +
+    guides(colour = guide_legend(ncol = 2), shape = guide_legend(ncol = 2)) +
     theme_minimal(base_size = 10.2, base_family = "sans") +
     theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
           panel.grid.major.x = element_line(colour = "#EAEDED", linewidth = 0.45),
           axis.line.x = element_line(colour = "#2C3E50", linewidth = 0.55),
-          axis.text.y = element_text(colour = "#1C2833", face = "italic", size = y_txt_sz),
+          axis.text.y = element_text(colour = "#1C2833", face = "bold.italic", size = y_txt_sz),
           axis.text.x = element_text(colour = "#1C2833", size = 8.8),
           axis.title.x = element_text(colour = "#1C2833", face = "bold", size = 9.6, margin = margin(t = 6)),
           plot.title = element_text(colour = "#17202A", face = "bold", size = 11.2, margin = margin(b = 3)),
           plot.subtitle = element_text(colour = "#566573", size = 8.8, margin = margin(b = 8)),
-          legend.position = "bottom", legend.title = element_blank(), legend.text = element_text(size = 8.4))
+          legend.position = "bottom", legend.title = element_blank(), legend.text = element_text(size = 8.0))
 
   (pA | pB) + plot_layout(widths = c(1.35, 1.0)) +
     plot_annotation(
@@ -270,14 +320,14 @@ build_genus_figure <- function(g, fig_idx) {
 pdf_ms   <- file.path(base_data, "resultados_manuscrito/Appendix_S2_Phylogenies_and_Distances_EN.pdf")
 pdf_repo <- "results/Appendix_S2_Phylogenies_and_Distances_EN.pdf"
 
-cairo_pdf(pdf_ms, width = 13.6, height = 6.9, onefile = TRUE)
+cairo_pdf(pdf_ms, width = 13.6, height = 7.0, onefile = TRUE)
 for (i in seq_along(genera_supp)) {
   g <- genera_supp[i]
   fig <- build_genus_figure(g, i)
   print(fig)
   png_name <- sprintf("FigS%02d_%s_EN.png", i, g)
-  ggsave(file.path(out_repo, png_name), fig, width = 13.6, height = 6.9, dpi = 300, bg = "white")
-  ggsave(file.path(out_ms, png_name), fig, width = 13.6, height = 6.9, dpi = 300, bg = "white")
+  ggsave(file.path(out_repo, png_name), fig, width = 13.6, height = 7.0, dpi = 300, bg = "white")
+  ggsave(file.path(out_ms, png_name), fig, width = 13.6, height = 7.0, dpi = 300, bg = "white")
   cat(sprintf("Generated FigS%02d (%s)\n", i, g))
 }
 dev.off()
